@@ -1,0 +1,139 @@
+# 养基宝式基金管理系统配置文件
+
+server:
+  # API服务端口
+  port: 8080
+  # 运行模式: debug/release
+  mode: release
+  # 读取超时(秒)
+  read_timeout: 60
+  # 写入超时(秒)
+  write_timeout: 60
+
+database:
+  # PostgreSQL连接配置
+  host: localhost
+  port: 5432
+  user: postgres
+  password: "${DB_PASSWORD}"  # 从环境变量读取
+  dbname: fund_management
+  sslmode: disable
+  # 连接池配置
+  max_open_conns: 100
+  max_idle_conns: 10
+  conn_max_lifetime: 3600  # 秒
+
+redis:
+  # Redis连接配置
+  host: localhost
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+  pool_size: 10
+
+# JWT配置
+jwt:
+  # JWT密钥 (生产环境请使用环境变量)
+  secret: "${JWT_SECRET}"
+  # Token过期时间(小时)
+  expire_hours: 168  # 7天
+
+# 日志配置
+log:
+  # 日志级别: debug/info/warn/error
+  level: info
+  # 日志输出: stdout/file
+  output: stdout
+  # 日志文件路径
+  file_path: logs/app.log
+  # 日志文件最大大小(MB)
+  max_size: 100
+  # 日志文件最大保留天数
+  max_age: 30
+  # 日志文件最大备份数
+  max_backups: 10
+
+# WebSocket配置
+websocket:
+  # 写入超时(秒)
+  write_wait: 10
+  # 读取超时(秒)
+  read_wait: 60
+  # 心跳间隔(秒)
+  ping_period: 54
+
+# 定时任务配置
+cron:
+  # 盘中每分钟更新估值 (周一到周五, 9:00-15:00)
+  realtime_nav_update: "*/1 9-15 * * 1-5"
+  # 每天晚上8点更新昨日净值
+  daily_nav_update: "0 20 * * *"
+  # 每天晚上9点更新历史净值
+  history_nav_update: "0 21 * * *"
+
+# 爬虫配置
+crawler:
+  # 天天基金API配置
+  ttjj:
+    # 实时估值API
+    realtime_url: "http://fundgz.1234567.com.cn/js/%s.js?rt=%d"
+    # 基金详情API
+    detail_url: "http://fundf10.eastmoney.com/F10DataApi.aspx"
+    # 历史净值API
+    history_url: "http://fund.eastmoney.com/f10/F10DataApi.aspx"
+    # 请求超时(毫秒)
+    timeout: 10000
+    # 重试次数
+    max_retry: 3
+    # 请求间隔(毫秒) - 避免被反爬
+    request_interval: 200
+
+# 缓存配置
+cache:
+  # 基金实时估值缓存过期时间(秒)
+  realtime_nav_ttl: 300
+  # 基金详情缓存过期时间(秒)
+  fund_info_ttl: 86400
+  # 用户持仓缓存过期时间(秒)
+  user_position_ttl: 300
+
+# AI配置
+ai:
+  # 启用的AI提供商 (openai/doubao/qwen/mock)
+  provider: "mock"
+
+  # OpenAI配置
+  openai:
+    api_key: "${OPENAI_API_KEY}"
+    base_url: "https://api.openai.com/v1"
+    model: "gpt-4"
+    max_tokens: 2000
+    temperature: 0.7
+
+  # 豆包配置
+  doubao:
+    api_key: "${DOUBAO_API_KEY}"
+    endpoint: "https://ark.cn-beijing.volces.com/api/v3"
+    model: "doubao-pro-4k"
+
+  # 通义千问配置
+  qwen:
+    api_key: "${QWEN_API_KEY}"
+    endpoint: "https://dashscope.aliyuncs.com/api/v1"
+    model: "qwen-plus"
+
+  # 缓存配置（秒级缓存，避免频繁调用）
+  cache:
+    enabled: true
+    ttl: 3600  # 缓存1小时
+
+# 交易配置
+trading:
+  # 默认申购费率
+  default_buy_fee_rate: 0.0015  # 0.15%
+  # 默认赎回费率
+  default_sell_fee_rate: 0.005  # 0.5%
+  # 最小申购金额
+  min_buy_amount: 10
+  # 最小赎回份额
+  min_sell_units: 0.01
